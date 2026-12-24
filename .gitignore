@@ -1,0 +1,11 @@
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+# Python
+__pycache__/
+.venv/
+# Local captures and secrets
+/data/
+.env
+# Agent worktrees
+.claude/worktrees/

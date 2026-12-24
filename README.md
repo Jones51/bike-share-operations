@@ -1,0 +1,62 @@
+# Bike-share operations
+
+A Power BI case about a bike-share network in São Paulo and Rio de Janeiro. It answers two questions for the people who run it:
+
+1. **Which stations need a truck now?** An empty station has no bike to rent, and a full one has no dock to return to.
+2. **Which stations run empty or full at the same time every day?** Those can be fixed before they happen.
+
+The first question needs current data and the second needs history. The semantic model therefore combines **DirectQuery** and **Import** in one composite model, and **Power Automate** runs the updates and actions.
+
+> **Status:** in progress. The [backlog](docs/backlog.md) shows what is done and what comes next.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    api[CityBikes API] --> actions[GitHub Actions<br>Python]
+    actions -->|hourly files| files[data branch]
+    files -->|weekly or on demand| sql[(Azure SQL<br>free offer)]
+    sql -->|DirectQuery: now| model[Composite model]
+    sql -->|Import: history| model
+    model --> report[Power BI report]
+    report -->|buttons| flows[Power Automate]
+    flows -->|starts the load| actions
+    flows -->|refreshes| model
+```
+
+| Layer | Service | Why |
+|---|---|---|
+| Source | [CityBikes API](https://citybik.es) | Free, no key, covers hundreds of networks |
+| Capture and load | GitHub Actions and Python | Free for public repositories |
+| Storage | Azure SQL Database, free offer | Supports DirectQuery at no cost within the monthly limit |
+| Model and report | Power BI, saved as a project (PBIP) | The model is text, so changes can be reviewed |
+| Automation | Power Automate, standard connectors only | Works with the free license |
+
+## Refresh frequency
+
+The report is updated **once a week and on demand**. This is a test case built to run at minimum cost, and that schedule is a setting rather than a limit of the design. A client project would choose the frequency its decisions need. See [refresh frequency](docs/refresh-frequency.md) for the options and what each one costs.
+
+## Repository layout
+
+| Folder | Content |
+|---|---|
+| `ingest/` | Python that captures and loads the data |
+| `sql/` | Tables, views and procedures |
+| `powerbi/` | Power BI project |
+| `docs/` | Backlog, data contract and decisions |
+| `tests/` | Automated tests |
+
+Captured files live in the separate `data` branch, so they do not mix with the code.
+
+## Run the capture
+
+Python 3.13, no packages to install:
+
+```
+python ingest/collect.py --out data
+python -m unittest discover -s tests
+```
+
+## Data source
+
+Station data comes from the [CityBikes API](https://citybik.es), a free project that aggregates bike-share networks around the world.
