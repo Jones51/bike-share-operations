@@ -1,0 +1,51 @@
+name: Collect snapshots
+
+# Saves one file per city every hour, 05:00 to 23:00 in Brazil (UTC-3).
+# It never touches the database: see docs/refresh-frequency.md.
+on:
+  schedule:
+    - cron: "17 8-23 * * *"
+    - cron: "17 0-2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Open the data branch
+        run: |
+          if git ls-remote --exit-code --heads origin data > /dev/null; then
+            git fetch --depth 1 origin data
+            git worktree add -B data ../data origin/data
+          else
+            git worktree add --orphan -b data ../data
+          fi
+      - name: Capture
+        id: capture
+        # A failed city must not stop the other one from being saved.
+        continue-on-error: true
+        run: python ingest/collect.py --out ../data
+      - name: Save the files
+        working-directory: ../data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git diff --cached --quiet && exit 0
+          git commit --quiet --message "Snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin data
+      - name: Report a failed capture
+        if: steps.capture.outcome == 'failure'
+        run: exit 1
