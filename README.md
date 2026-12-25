@@ -42,6 +42,7 @@ The report is updated **once a week and on demand**. This is a test case built t
 |---|---|
 | `ingest/` | Python that captures and loads the data |
 | `sql/` | Tables, views and procedures |
+| `setup/` | Scripts that give GitHub access to the database |
 | `powerbi/` | Power BI project |
 | `docs/` | Backlog, data contract and decisions |
 | `tests/` | Automated tests |
