@@ -2,7 +2,7 @@
 
 What each number in the report means for the people who run the network. SQL, DAX measures, visuals and flows follow this file. A change here is a business decision, so Joao confirms it.
 
-The [data contract](data-contract.md) defines the columns and the rules for *empty*, *full* and *critical*. This file uses those rules and does not repeat them.
+The [data contract](data-contract.md) defines the columns and the rules for *empty*, *full* and *critical*. This file uses those rules.
 
 ## Live operations
 
@@ -13,7 +13,7 @@ Every metric on this page uses only the last capture of each city, unless it say
 | **Empty stations** | Number of stations that are empty | Counting captures instead of stations |
 | **Full stations** | Number of stations that are full | |
 | **Need action** | Number of stations that are empty or full. Also shown as a share of all stations in the city | Using *critical* instead, which also needs the capture before |
-| **Critical stations** | Number of critical stations. Used by the alert | Using only the last capture |
+| **Critical stations** | Number of stations that are empty in both of the last two captures, or full in both. Used by the alert | Using only the last capture, or counting a station that went from empty to full |
 | **Available bikes** | Total `bikes` | Adding up more than one capture |
 | **Dock occupancy** | Total `bikes` ÷ (total `bikes` + total `free_docks`) | Averaging the percentage of each station |
 | **Next option** | For an empty station, the distance to the nearest station with a bike. For a full one, to the nearest station with a free dock. Straight line, same city, shown in meters | Measuring to a station that has the same problem |
@@ -56,6 +56,7 @@ A change to a metric is correct only if it still gives these results.
 | Rio de Janeiro, same time: 401 stations, 27 empty, 16 full, 2,528 bikes, 6,739 bikes and docks | Need action 43 (11%), dock occupancy 38% |
 | Two stations: 1 bike and 1 free dock, 0 bikes and 18 free docks | Dock occupancy 5%, not 25% |
 | A station empty in the last capture and normal in the one before | Counts in *need action*, not in *critical* |
+| A station empty in one capture and full in the next | Counts in *need action*, not in *critical* |
 | A station empty in every capture, with data in only 10 of the 19 hours | Average hours empty per day: 19, not 10 |
 | On one date, the 18:00 hour has a capture with 10% of stations empty and an extra one with 20%. On another date, its only capture has 30% | Share of stations empty at 18:00: 22.5%, not 20% |
 | A capture at 2026-12-28 01:17 UTC | Sunday, 22:00 hour, not Monday |
@@ -65,6 +66,4 @@ A change to a metric is correct only if it still gives these results.
 Joao decides these. Until then, a change that depends on one of them must say which answer it assumes.
 
 - Does a station that does not accept rentals or returns count as a station that needs action? On 2026-12-25 no station was in this state.
-- Must a critical station have the same problem in both captures? The data contract says "empty or full in the last two captures", which also includes a station that went from empty to full. The proposal is to require the same problem.
-- Are the two *Demand patterns* definitions right? The mockup shows these metrics with sample data only. The hourly share and the treatment of missing hours are proposals.
 - How is a station with 0 bikes and 0 free docks classified? By the current rules it is empty and full at once, and it would be counted twice in the two cards. On 2026-12-25 there was none.
