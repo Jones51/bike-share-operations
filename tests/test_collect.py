@@ -1,5 +1,8 @@
 import csv
 import gzip
+import http.client
+import io
+import json
 import sys
 import tempfile
 import unittest
@@ -74,6 +77,29 @@ class Files(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(collect, "fetch", fetch):
             self.assertEqual(collect.main(["--out", folder]), 1)
             self.assertEqual(len(list(Path(folder).rglob("*.csv.gz"))), 1)
+
+    def test_connection_lost_while_reading_keeps_the_other_city(self):
+        for error in (ConnectionResetError("reset"), http.client.IncompleteRead(b"")):
+            calls = []
+
+            def urlopen(request, timeout):
+                network = request.full_url.rsplit("/", 1)[1]
+                calls.append(network)
+                if network == "bikesampa":
+                    response = mock.MagicMock()
+                    response.__enter__.return_value.read.side_effect = error
+                    return response
+                return io.BytesIO(json.dumps(payload(network=network)).encode())
+
+            with (
+                self.subTest(error=error),
+                tempfile.TemporaryDirectory() as folder,
+                mock.patch.object(collect.urllib.request, "urlopen", urlopen),
+                mock.patch.object(collect.time, "sleep"),
+            ):
+                self.assertEqual(collect.main(["--out", folder]), 1)
+                self.assertEqual(calls, ["bikesampa"] * 3 + ["bikerio"])
+                self.assertEqual(len(list(Path(folder).rglob("*_bikerio.csv.gz"))), 1)
 
 
 if __name__ == "__main__":

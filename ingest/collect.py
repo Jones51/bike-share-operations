@@ -12,11 +12,11 @@ from __future__ import annotations
 import argparse
 import csv
 import gzip
+import http.client
 import io
 import json
 import sys
 import time
-import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -53,9 +53,10 @@ def fetch(network: str, attempts: int = 3, wait_seconds: float = 5.0) -> dict:
         try:
             with urllib.request.urlopen(request, timeout=30) as response:
                 return json.load(response)
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+        # OSError covers refused, reset and timed out connections, also while reading.
+        except (OSError, http.client.HTTPException, json.JSONDecodeError) as error:
             if attempt == attempts:
-                raise CaptureError(f"{network}: {error}") from error
+                raise CaptureError(f"{network}: {error!r}") from error
             time.sleep(wait_seconds * attempt)
     raise AssertionError("unreachable")
 
