@@ -130,10 +130,10 @@ def main(argv: list[str] | None = None) -> int:
     captured_at = datetime.now(timezone.utc).replace(microsecond=0)
     failures = 0
     for network in NETWORKS:
-        # One city failing must not lose the other one.
+        # One city failing must not lose the other one, whatever the reason.
         try:
             rows = to_rows(fetch(network), captured_at)
-        except (CaptureError, KeyError, ValueError) as error:
+        except Exception as error:
             print(f"FAILED {network}: {error!r}", file=sys.stderr)
             failures += 1
             continue

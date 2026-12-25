@@ -78,6 +78,20 @@ class Files(unittest.TestCase):
             self.assertEqual(collect.main(["--out", folder]), 1)
             self.assertEqual(len(list(Path(folder).rglob("*.csv.gz"))), 1)
 
+    def test_malformed_answer_keeps_the_other_city(self):
+        for bad in ({"network": {"id": "bikesampa", "stations": None}}, {"network": None}, []):
+
+            def fetch(network):
+                return bad if network == "bikesampa" else payload(network=network)
+
+            with (
+                self.subTest(bad=bad),
+                tempfile.TemporaryDirectory() as folder,
+                mock.patch.object(collect, "fetch", fetch),
+            ):
+                self.assertEqual(collect.main(["--out", folder]), 1)
+                self.assertEqual(len(list(Path(folder).rglob("*_bikerio.csv.gz"))), 1)
+
     def test_connection_lost_while_reading_keeps_the_other_city(self):
         for error in (ConnectionResetError("reset"), http.client.IncompleteRead(b"")):
             calls = []
