@@ -2,10 +2,16 @@ name: Collect snapshots
 
 # Saves one file per city every hour, 05:00 to 23:00 in Brazil (UTC-3).
 # It never touches the database: see docs/refresh-frequency.md.
+#
+# GitHub may delay or skip scheduled runs, so another service can also ask for a
+# capture by sending {"event_type": "capture"}. Two captures in one hour are fine:
+# the metrics average them (docs/metrics.md).
 on:
   schedule:
     - cron: "17 8-23 * * *"
     - cron: "17 0-2 * * *"
+  repository_dispatch:
+    types: [capture]
   workflow_dispatch:
   workflow_call: # Used by load.yml for a capture on demand.
 
