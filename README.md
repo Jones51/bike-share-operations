@@ -58,6 +58,10 @@ python ingest/collect.py --out data
 python -m unittest discover -s tests
 ```
 
+## Load the database
+
+The *Load database* workflow applies the scripts in `sql/` and loads the files that are not in the database yet. Running it again adds nothing. It runs by hand or when Power Automate sends the `load` event, and it can take a new capture first. It has no schedule of its own.
+
 ## Data source
 
 Station data comes from the [CityBikes API](https://citybik.es), a free project that aggregates bike-share networks around the world.
