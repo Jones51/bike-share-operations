@@ -1,0 +1,141 @@
+table fact_station_status
+	lineageTag: 79e34d3f-b08f-4499-bf2a-b8552a57e341
+
+	column captured_at_utc
+		dataType: dateTime
+		isNullable: false
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: 9a3fba58-db71-475d-ba05-2e78f8189fcb
+		summarizeBy: none
+		sourceColumn: captured_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column station_key
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 493357fd-b54a-4743-8fc7-9b80f9eaa68f
+		summarizeBy: none
+		sourceColumn: station_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column city_key
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: 9db618b9-7cf3-4001-b961-5eab322d9da1
+		summarizeBy: none
+		sourceColumn: city_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column bikes
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: smallint
+		lineageTag: 10fd65b4-3878-4acc-9c7f-61bd18b8d781
+		summarizeBy: sum
+		sourceColumn: bikes
+
+		annotation SummarizationSetBy = Automatic
+
+	column free_docks
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: smallint
+		lineageTag: 9bb83669-b215-45b9-8835-0b4f596d9ed1
+		summarizeBy: sum
+		sourceColumn: free_docks
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_renting
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: 940479c5-4c4b-4276-9e5a-0dfc0d7f3e59
+		summarizeBy: none
+		sourceColumn: is_renting
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_returning
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: c7adfdc6-0791-436e-8e90-f35c0e6a1dbd
+		summarizeBy: none
+		sourceColumn: is_returning
+
+		annotation SummarizationSetBy = Automatic
+
+	column reported_at_utc
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: cbc92ffd-9b90-4b8e-88e8-cc0b16d75304
+		summarizeBy: none
+		sourceColumn: reported_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: dateTime
+		formatString: Long Date
+		sourceProviderType: date
+		lineageTag: 50cda574-a73b-44bd-bed9-f944c9a5d1c7
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hour_key
+		dataType: int64
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: d60c34ec-7b60-4ca4-a167-88aed7ed41af
+		summarizeBy: none
+		sourceColumn: hour_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_empty
+		dataType: int64
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: b4c96710-8af9-426b-9a5b-b59497de53f6
+		summarizeBy: sum
+		sourceColumn: is_empty
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_full
+		dataType: int64
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: 318a42bb-ec68-46c1-8063-fa64f7d3b054
+		summarizeBy: sum
+		sourceColumn: is_full
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_station_status = m
+		mode: directQuery
+		source =
+				let
+				    Fonte = Sql.Database("sql-bike-share-dev-01.database.windows.net", "sqldb-bike-share"),
+				    gold_fact_station_status = Fonte{[Schema="gold",Item="fact_station_status"]}[Data]
+				in
+				    gold_fact_station_status
+
+	annotation PBI_ResultType = Table
+

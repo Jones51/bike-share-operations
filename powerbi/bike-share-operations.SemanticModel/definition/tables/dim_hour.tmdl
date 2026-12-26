@@ -1,0 +1,46 @@
+table dim_hour
+	lineageTag: ac34f76c-e231-419c-83c0-2a12ba2cf466
+
+	column hour_key
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: 4db1a9c7-d456-4085-acf3-2d190b43b8b9
+		summarizeBy: none
+		sourceColumn: hour_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column hour_label
+		dataType: string
+		isNullable: false
+		sourceProviderType: char
+		lineageTag: 377ecc16-3899-4af6-9027-1f8ae56bc07a
+		summarizeBy: none
+		sourceColumn: hour_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_demand_hour
+		dataType: boolean
+		isNullable: false
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: c23d98e9-c4ff-4034-ad11-a1fc491be773
+		summarizeBy: none
+		sourceColumn: is_demand_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_hour = m
+		mode: directQuery
+		source =
+				let
+				    Fonte = Sql.Database("sql-bike-share-dev-01.database.windows.net", "sqldb-bike-share"),
+				    gold_dim_hour = Fonte{[Schema="gold",Item="dim_hour"]}[Data]
+				in
+				    gold_dim_hour
+
+	annotation PBI_ResultType = Table
+

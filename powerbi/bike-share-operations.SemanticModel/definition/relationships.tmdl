@@ -1,0 +1,67 @@
+relationship 8eba829f-5101-4677-e033-c0b556751f59
+	relyOnReferentialIntegrity
+	fromColumn: vw_station_now.city_key
+	toColumn: dim_city.city_key
+
+relationship 8652a1b6-63cb-885c-2927-3ed78ae41380
+	relyOnReferentialIntegrity
+	fromColumn: fact_station_status.city_key
+	toColumn: dim_city.city_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 1befdd67-1256-4adc-c11f-90da3611c7a5
+	relyOnReferentialIntegrity
+	fromColumn: fact_station_hourly.city_key
+	toColumn: dim_city.city_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship bb72850d-79e7-c84c-9019-3c837e47ea2a
+	crossFilteringBehavior: bothDirections
+	relyOnReferentialIntegrity
+	fromColumn: vw_station_now.station_key
+	toColumn: dim_station.station_key
+
+relationship 9dee0c0c-a0bf-dd89-2471-8622603407da
+	relyOnReferentialIntegrity
+	fromColumn: fact_station_status.station_key
+	toColumn: dim_station.station_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 63239fcb-54ec-94d9-60d2-7bf7d538a5c0
+	relyOnReferentialIntegrity
+	fromColumn: fact_station_hourly.station_key
+	toColumn: dim_station.station_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 0bd0ac4e-167b-1bab-0fe0-9f36c436a3eb
+	relyOnReferentialIntegrity
+	fromColumn: fact_station_hourly.date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 38536207-d979-6460-c4a4-45293f2e2a18
+	relyOnReferentialIntegrity
+	fromColumn: fact_station_status.date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 8ed080d9-4bff-74a5-7c7f-53eff2126781
+	relyOnReferentialIntegrity
+	fromColumn: fact_station_hourly.hour_key
+	toColumn: dim_hour.hour_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship c03131f4-276b-9551-cc54-f6908b5ffd35
+	relyOnReferentialIntegrity
+	fromColumn: fact_station_status.hour_key
+	toColumn: dim_hour.hour_key
+
+	annotation PBI_IsFromSource = FS
+

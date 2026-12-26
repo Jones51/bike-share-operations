@@ -1,0 +1,45 @@
+table dim_city
+	lineageTag: bde4c8f4-effd-4c88-a4ab-7ecf22ac1ffe
+
+	column city_key
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: f4fbc906-064c-4dc8-9395-1609fbcb42af
+		summarizeBy: none
+		sourceColumn: city_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column network_id
+		dataType: string
+		isNullable: false
+		sourceProviderType: varchar(32)
+		lineageTag: 62ad79d6-7aa1-455a-b6e7-fdadde10cf3a
+		summarizeBy: none
+		sourceColumn: network_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column city_name
+		dataType: string
+		isNullable: false
+		sourceProviderType: nvarchar(50)
+		lineageTag: e2dd9415-d25c-4852-a7f0-bfd824f7aa58
+		summarizeBy: none
+		sourceColumn: city_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_city = m
+		mode: directQuery
+		source =
+				let
+				    Fonte = Sql.Database("sql-bike-share-dev-01.database.windows.net", "sqldb-bike-share"),
+				    gold_dim_city = Fonte{[Schema="gold",Item="dim_city"]}[Data]
+				in
+				    gold_dim_city
+
+	annotation PBI_ResultType = Table
+

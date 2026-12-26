@@ -1,0 +1,197 @@
+table vw_station_now
+	lineageTag: 108a1469-2a7c-4193-9506-fc63dce477bf
+
+	column station_key
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 877b0b9c-7bea-4d43-970f-e283563d993a
+		summarizeBy: none
+		sourceColumn: station_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column city_key
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: 64830f6a-2d92-48b6-a333-c01912c12872
+		summarizeBy: none
+		sourceColumn: city_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column captured_at_utc
+		dataType: dateTime
+		isNullable: false
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: a5a28ad3-1c65-4cc6-ae91-2cce38acf750
+		summarizeBy: none
+		sourceColumn: captured_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column captured_at_brt
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: 0e8d5593-aaf7-4484-ba8d-c9694b879483
+		summarizeBy: none
+		sourceColumn: captured_at_brt
+
+		annotation SummarizationSetBy = Automatic
+
+	column bikes
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: smallint
+		lineageTag: 59a2354e-05c0-4921-be52-69af27987896
+		summarizeBy: sum
+		sourceColumn: bikes
+
+		annotation SummarizationSetBy = Automatic
+
+	column free_docks
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: smallint
+		lineageTag: 88991b52-55dd-4c8f-ad18-4a98f9128737
+		summarizeBy: sum
+		sourceColumn: free_docks
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_empty
+		dataType: int64
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: 8cd46982-6317-4f62-9dc5-78c947aed7da
+		summarizeBy: sum
+		sourceColumn: is_empty
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_full
+		dataType: int64
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: 1372056c-c46a-42db-8b21-a68a3f39bafa
+		summarizeBy: sum
+		sourceColumn: is_full
+
+		annotation SummarizationSetBy = Automatic
+
+	column needs_action
+		dataType: int64
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: 89fd52a6-0b29-409a-9dd8-9e30640f8fa5
+		summarizeBy: sum
+		sourceColumn: needs_action
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_critical
+		dataType: int64
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: af838ae8-604d-4cf9-a40c-4e177838715c
+		summarizeBy: sum
+		sourceColumn: is_critical
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_renting
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: 5bf4c95f-14c2-423a-93ee-7ce5c4c685cb
+		summarizeBy: none
+		sourceColumn: is_renting
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_returning
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		sourceProviderType: bit
+		lineageTag: 3758003f-4339-4728-992c-0b319a504a2d
+		summarizeBy: none
+		sourceColumn: is_returning
+
+		annotation SummarizationSetBy = Automatic
+
+	column reported_at_utc
+		dataType: dateTime
+		formatString: General Date
+		sourceProviderType: datetime2
+		lineageTag: b02a3a10-b749-40ff-9b78-f9b6c363aa36
+		summarizeBy: none
+		sourceColumn: reported_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority
+		dataType: int64
+		formatString: 0
+		sourceProviderType: smallint
+		lineageTag: 70939c9b-92b1-4a97-a3f1-86bf44608048
+		summarizeBy: sum
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column next_option_station
+		dataType: string
+		sourceProviderType: nvarchar(200)
+		lineageTag: c3de6475-5756-40d0-b844-3db1a5d43de2
+		summarizeBy: none
+		sourceColumn: next_option_station
+
+		annotation SummarizationSetBy = Automatic
+
+	column next_option_meters
+		dataType: int64
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 6d312b85-ab14-49a1-8ad9-7fd22a630558
+		summarizeBy: sum
+		sourceColumn: next_option_meters
+
+		annotation SummarizationSetBy = Automatic
+
+	column move_partner_station
+		dataType: string
+		sourceProviderType: nvarchar(200)
+		lineageTag: ede4bd7c-e090-454e-9c46-638ba91011cc
+		summarizeBy: none
+		sourceColumn: move_partner_station
+
+		annotation SummarizationSetBy = Automatic
+
+	column bikes_to_move
+		dataType: int64
+		formatString: 0
+		sourceProviderType: smallint
+		lineageTag: 5fb98b37-b6a4-44d7-a2f3-f25d2ba695b7
+		summarizeBy: sum
+		sourceColumn: bikes_to_move
+
+		annotation SummarizationSetBy = Automatic
+
+	partition vw_station_now = m
+		mode: directQuery
+		source =
+				let
+				    Fonte = Sql.Database("sql-bike-share-dev-01.database.windows.net", "sqldb-bike-share"),
+				    gold_vw_station_now = Fonte{[Schema="gold",Item="vw_station_now"]}[Data]
+				in
+				    gold_vw_station_now
+
+	annotation PBI_ResultType = Table
+
