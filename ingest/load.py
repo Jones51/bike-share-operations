@@ -15,7 +15,7 @@ from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
 
-from collect import COLUMNS
+from collect import COLUMNS, NETWORKS
 from database import connect
 
 SQL_FOLDER = Path(__file__).resolve().parents[1] / "sql"
@@ -38,8 +38,46 @@ def _optional(convert, value: str):
     return None if value == "" else convert(value)
 
 
+def _whole(value: str, highest: int) -> int:
+    number = int(value)
+    if not 0 <= number <= highest:
+        raise ValueError(f"{number} is not between 0 and {highest}")
+    return number
+
+
+def _count(value: str) -> int:
+    return _whole(value, 32767)  # The largest smallint.
+
+
+def _flag(value: str) -> int:
+    return _whole(value, 1)
+
+
+def _text(value: str, longest: int) -> str:
+    if not 0 < len(value) <= longest:
+        raise ValueError(f"text of {len(value)} characters, expected 1 to {longest}")
+    return value
+
+
+def _degrees(value: str, limit: int) -> Decimal:
+    number = Decimal(value).quantize(Decimal("0.000001"))
+    if not -limit <= number <= limit:
+        raise ValueError(f"{number} is not a position")
+    return number
+
+
+def _network(value: str) -> str:
+    if value not in NETWORKS:
+        raise ValueError(f"unknown network {value!r}")
+    return value
+
+
 def read_snapshot(path: Path, name: str) -> list[tuple]:
-    """Read one file as rows ready for stg.station_snapshot."""
+    """Read one file as rows ready for stg.station_snapshot.
+
+    Everything the database would refuse is refused here, because an error there
+    undoes the whole batch and would stop every later load at the same file.
+    """
     try:
         with gzip.open(path, "rt", encoding="utf-8", newline="") as file:
             reader = csv.DictReader(file)
@@ -49,15 +87,15 @@ def read_snapshot(path: Path, name: str) -> list[tuple]:
                 (
                     name,
                     _moment(row["captured_at_utc"]),
-                    row["network_id"],
-                    row["station_id"],
-                    row["station_name"],
-                    Decimal(row["latitude"]).quantize(Decimal("0.000001")),
-                    Decimal(row["longitude"]).quantize(Decimal("0.000001")),
-                    int(row["bikes"]),
-                    int(row["free_docks"]),
-                    _optional(int, row["is_renting"]),
-                    _optional(int, row["is_returning"]),
+                    _network(row["network_id"]),
+                    _text(row["station_id"], 32),
+                    _text(row["station_name"], 200),
+                    _degrees(row["latitude"], 90),
+                    _degrees(row["longitude"], 180),
+                    _count(row["bikes"]),
+                    _count(row["free_docks"]),
+                    _optional(_flag, row["is_renting"]),
+                    _optional(_flag, row["is_returning"]),
                     _optional(_moment, row["reported_at_utc"]),
                 )
                 for row in reader
@@ -66,6 +104,8 @@ def read_snapshot(path: Path, name: str) -> list[tuple]:
         raise FileError(f"{name}: {error!r}") from error
     if not rows:
         raise FileError(f"{name}: no stations")
+    if len({(row[1], row[3]) for row in rows}) != len(rows):
+        raise FileError(f"{name}: repeated station")
     return rows
 
 

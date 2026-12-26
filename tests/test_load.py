@@ -36,6 +36,14 @@ class Files(unittest.TestCase):
             "other columns": ("a,b", "1,2"),
             "no stations": (HEADER,),
             "text in a number": (HEADER, ROW.replace(",0,5,", ",x,5,")),
+            "negative count": (HEADER, ROW.replace(",0,5,", ",-1,5,")),
+            "count too large": (HEADER, ROW.replace(",0,5,", ",0,32768,")),
+            "flag other than 0 or 1": (HEADER, ROW.replace(",5,1,", ",5,2,")),
+            "unknown network": (HEADER, ROW.replace("bikesampa", "other")),
+            "long station id": (HEADER, ROW.replace(",abc,", f",{'a' * 33},")),
+            "position off the map": (HEADER, ROW.replace("-23.5", "-2350")),
+            "position not a number": (HEADER, ROW.replace("-23.5", "NaN")),
+            "repeated station": (HEADER, ROW, ROW),
             "short row": (HEADER, "2026-12-28T01:17:00Z,bikesampa"),
         }
         for case, lines in cases.items():
