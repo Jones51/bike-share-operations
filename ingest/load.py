@@ -154,6 +154,8 @@ def main(argv: list[str] | None = None) -> int:
             if rows:
                 added += load_batch(connection, cursor, rows)
 
+        cursor.execute("EXEC core.refresh_station_actions")
+        connection.commit()
         cursor.execute("SELECT MAX(captured_at_utc) FROM gold.fact_station_status")
         print(f"{len(files) - failures} new files, {added} rows added, last capture {cursor.fetchone()[0]} UTC")
     return 1 if failures else 0
