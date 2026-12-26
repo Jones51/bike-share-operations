@@ -80,5 +80,8 @@ BEGIN
 
     COMMIT TRANSACTION;
 
+    -- Created by script 007. The snapshot is already saved if this fails.
+    EXEC core.refresh_station_actions;
+
     SELECT @added AS rows_added;
 END;
