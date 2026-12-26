@@ -3,9 +3,10 @@ name: Collect snapshots
 # Saves one file per city every hour, 05:00 to 23:00 in Brazil (UTC-3).
 # It never touches the database: see docs/refresh-frequency.md.
 #
-# GitHub may delay or skip scheduled runs, so another service can also ask for a
-# capture by sending {"event_type": "capture"}. Two captures in one hour are fine:
-# the metrics average them (docs/metrics.md).
+# GitHub may delay or skip scheduled runs, so Power Automate also asks for the
+# hourly capture by sending {"event_type": "capture"}. The first of the two in
+# each hour captures and the other one does nothing, because a critical station
+# is judged by the last two captures, which must not be minutes apart.
 on:
   schedule:
     - cron: "17 8-23 * * *"
@@ -39,8 +40,18 @@ jobs:
           else
             git worktree add --orphan -b data ../data
           fi
+      - name: Look for a capture in this hour
+        id: hour
+        # Only for the hourly requests. A capture on demand always runs.
+        if: github.event_name == 'schedule' || github.event.action == 'capture'
+        run: |
+          if compgen -G "../data/snapshots/date=$(date -u +%F)/$(date -u +%H)*.csv.gz" > /dev/null; then
+            echo "This hour already has a capture."
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Capture
         id: capture
+        if: steps.hour.outputs.done != 'true'
         # A failed city must not stop the other one from being saved.
         continue-on-error: true
         run: python ingest/collect.py --out ../data
