@@ -24,7 +24,7 @@ The API's own `timestamp` field is ignored because it holds the time of the API'
 
 - **Key:** one row per `station_id` and `captured_at_utc`. Loading a file twice must not add rows.
 - **Empty station:** `bikes = 0`. **Full station:** `free_docks = 0`.
-- **Critical station:** empty or full in the last two captures.
+- **Critical station:** empty in both of the last two captures, or full in both.
 - **Times:** stored in UTC. The report shows Brazil time (UTC-3).
 
 ## Gold tables and Power BI storage modes

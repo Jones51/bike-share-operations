@@ -21,6 +21,7 @@ Power BI portfolio case by Joao for an international audience. Read `docs/data-c
 - Close database connections when you finish. An open connection stops the free database from pausing and uses its allowance.
 
 ## Conventions
+- Metrics: `docs/metrics.md` says what each number means. Define a new metric there before you build it.
 - Database: `snake_case`, schemas `stg`, `core` and `gold`, `dim_` singular, `fact_` for events, `vw_` for views. SQL scripts are numbered and can be run again safely.
 - No secret goes in a file. Use GitHub secrets.
 - Tests: `python -m unittest discover -s tests`.
