@@ -6,7 +6,7 @@ Claude reviews each pull request and comments on it. The tests decide whether a 
 |---|---|
 | When does it run? | When a pull request is opened, reopened or marked ready. Drafts and forks are skipped |
 | How do I ask for another review? | Add the `claude-review` label. If it is already there, remove it and add it again |
-| Which rules does it follow? | `CLAUDE.md` and `.claude/agents/reviewer.md`, read from `main`, and the definitions in `docs/metrics.md` and `docs/data-contract.md` |
+| Which rules does it follow? | `CLAUDE.md` and `.claude/agents/reviewer.md`, if the repository has them, and the definitions in `docs/metrics.md` and `docs/data-contract.md` |
 | What can it do? | Read the code and comment. It cannot push, and it is told not to approve |
 | What does it cost? | Nothing extra. It uses the limits of the Claude subscription, and GitHub Actions is free for public repositories |
 

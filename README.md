@@ -5,9 +5,7 @@ A Power BI case about a bike-share network in São Paulo and Rio de Janeiro. It 
 1. **Which stations need a truck now?** An empty station has no bike to rent, and a full one has no dock to return to.
 2. **Which stations run empty or full at the same time every day?** Those can be fixed before they happen.
 
-The first question needs current data and the second needs history. The semantic model therefore combines **DirectQuery** and **Import** in one composite model, and **Power Automate** runs the updates and actions.
-
-> **Status:** in progress. The [backlog](docs/backlog.md) shows what is done and what comes next.
+The first question needs current data and the second needs history. The semantic model therefore combines **DirectQuery** and **Import** in one composite model, and **Power Automate** runs the updates, including one from a button inside the report.
 
 ## Architecture
 
@@ -19,7 +17,7 @@ flowchart LR
     sql -->|DirectQuery: now| model[Composite model]
     sql -->|Import: history| model
     model --> report[Power BI report]
-    report -->|buttons| flows[Power Automate]
+    report -->|Refresh now button| flows[Power Automate]
     flows -->|starts the load| actions
     flows -->|refreshes| model
 ```
@@ -31,6 +29,18 @@ flowchart LR
 | Storage | Azure SQL Database, free offer | Supports DirectQuery at no cost within the monthly limit |
 | Model and report | Power BI, saved as a project (PBIP) | The model is text, so changes can be reviewed |
 | Automation | Power Automate, standard connectors only | Works with the free license |
+
+## What this case shows
+
+| Topic | Result | Details |
+|---|---|---|
+| Composite model | The history visual went from 256 ms to 57 ms and stopped querying the database, while the live page still reads it directly | [Composite model](docs/composite-model.md) |
+| Power Automate | One click in the report takes a new capture, loads it and refreshes the model | [Flows](docs/power-automate.md) |
+| Metrics with an owner | Each number has one written definition that SQL and DAX follow | [Metrics](docs/metrics.md) |
+| Low cost | Every service is on a free offer, apart from the Power BI license | [Refresh frequency](docs/refresh-frequency.md) |
+| Reviewed changes | Each change is a pull request with tests and an automated review, and a person decides the merge | [Automated review](docs/automated-review.md) |
+
+Joao built the composite model and the flows. Claude, an AI assistant, prepared the data, wrote the DAX and the report pages, and reviewed the work. The [backlog](docs/backlog.md) shows who did each task.
 
 ## Refresh frequency
 
@@ -44,7 +54,7 @@ The report is updated **once a week and on demand**. This is a test case built t
 | `sql/` | Tables, views and procedures |
 | `setup/` | Scripts that give GitHub access to the database |
 | `powerbi/` | Power BI project |
-| `docs/` | Backlog, data contract and decisions |
+| `docs/` | Backlog, definitions, decisions and results |
 | `tests/` | Automated tests |
 
 Captured files live in the separate `data` branch, so they do not mix with the code.

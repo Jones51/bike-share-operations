@@ -9,8 +9,8 @@ This is a test case and its goal is to prove that the update works from end to e
 | Step | Frequency | Wakes the database? |
 |---|---|---|
 | Save station snapshots as files | Hourly, 05:00 to 23:00 BRT | No |
-| Load the files, refresh the model, check for critical stations | Weekly, Monday 06:00 BRT | Yes |
-| Capture now, load, refresh and check | On demand, with the *Refresh now* button | Yes |
+| Load the files and refresh the model | Weekly, Monday 06:00 BRT | Yes |
+| Capture now, load and refresh | On demand, with the *Refresh now* button | Yes |
 
 The files exist because the API only returns the current state. Without them, a weekly update would add one moment per week, and the *Demand patterns* page could not compare hours or weekdays. Each weekly load brings in all the hourly files saved since the last one.
 
