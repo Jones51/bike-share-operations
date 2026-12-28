@@ -9,3 +9,7 @@ __pycache__/
 .env
 # Agent worktrees
 .claude/worktrees/
+
+# Assistant configuration (local only)
+.claude/
+CLAUDE.md
