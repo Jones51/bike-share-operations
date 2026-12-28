@@ -63,6 +63,116 @@ table fact_station_hourly
 		displayFolder: Demand patterns
 		lineageTag: 682adb2c-72de-479a-9165-017035023b61
 
+	/// The choice made on the page: Empty or Full.
+	measure 'Problem type' = SELECTEDVALUE(problem_type[problem_type], "Empty")
+		displayFolder: Demand patterns\Problem type
+		lineageTag: afab8325-fa5e-5ab2-88a0-ac437d8691d3
+
+	/// Share of stations empty or full, following the choice on the page.
+	measure 'Share of stations with the problem' = IF([Problem type] = "Full", [Share of stations full], [Share of stations empty])
+		formatString: 0%
+		displayFolder: Demand patterns\Problem type
+		lineageTag: 08a91e27-1905-5498-a888-ac8d48c82742
+
+	/// Average hours empty or full per day, following the choice on the page.
+	measure 'Average hours with the problem per day' = IF([Problem type] = "Full", [Average hours full per day], [Average hours empty per day])
+		formatString: 0.0
+		displayFolder: Demand patterns\Problem type
+		lineageTag: 7bf83600-323b-58f9-9d50-084cd8a33fa9
+
+	/// Color of the bars.
+	measure 'Problem color' = IF([Problem type] = "Full", "#1B64BE", "#C2500F")
+		displayFolder: Demand patterns\Problem type
+		lineageTag: b55c8ea7-812b-58b5-b1d6-0767ff4e493b
+
+	/// Position of the station, from the most hours with the problem to the fewest.
+	measure 'Problem rank' =
+			VAR hours = [Average hours with the problem per day]
+			RETURN
+				IF(
+					NOT ISBLANK(hours),
+					RANKX(
+						ALLSELECTED(dim_station[station_name]),
+						-- The station key only breaks ties, so that the list keeps its size.
+						[Average hours with the problem per day] - CALCULATE(MIN(dim_station[station_key])) / 10000000
+					)
+				)
+		formatString: 0
+		displayFolder: Demand patterns\Problem type
+		lineageTag: 8f6cff1e-bb90-5198-afbf-3165601293a5
+
+	/// Cell color, in six steps: under 4% to 16% or more for empty, under 2% to 8% or more for full.
+	measure 'Heatmap color' =
+			VAR is_full = [Problem type] = "Full"
+			-- Full stations are about half as common, so their scale is twice as sensitive.
+			VAR share = [Share of stations with the problem] * IF(is_full, 2, 1)
+			RETURN
+				SWITCH(
+					TRUE(),
+					ISBLANK(share), "#FFFFFF",
+					share < 0.04, IF(is_full, "#E3EFFC", "#FDEADD"),
+					share < 0.07, IF(is_full, "#BCD7F6", "#F9CDB0"),
+					share < 0.10, IF(is_full, "#8FBCF0", "#F4AA7C"),
+					share < 0.13, IF(is_full, "#5B9BE6", "#EA8447"),
+					share < 0.16, IF(is_full, "#2F7BD2", "#D8641F"),
+					IF(is_full, "#1757AC", "#A8440C")
+				)
+		displayFolder: Demand patterns\Problem type
+		lineageTag: 501d4927-584f-5b6c-8be4-7d47fa46486a
+
+	/// White text on the darkest cells only.
+	measure 'Heatmap text color' = IF([Share of stations with the problem] * IF([Problem type] = "Full", 2, 1) >= 0.16, "#FFFFFF", "#10201F")
+		displayFolder: Demand patterns\Problem type
+		lineageTag: 3f00bc85-10c5-5f2e-9275-423ca063e86d
+
+	/// Title of the page.
+	measure 'Patterns headline' =
+			VAR hours_of_day =
+				CALCULATETABLE(
+					ADDCOLUMNS(VALUES(dim_hour[hour_label]), "@share", [Share of stations with the problem]),
+					dim_date[is_weekend] = FALSE()
+				)
+			VAR worst_hour = MAXX(TOPN(1, FILTER(hours_of_day, [@share] > 0), [@share], DESC, dim_hour[hour_label], ASC), dim_hour[hour_label])
+			VAR city = SELECTEDVALUE(dim_city[city_name], "both cities")
+			RETURN
+				IF(
+					ISBLANK(worst_hour),
+					"Not enough history yet in " & city,
+					"On weekdays, stations in " & city
+						& IF([Problem type] = "Full", " run out of docks", " run out of bikes")
+						& " most at " & worst_hour
+				)
+		displayFolder: Demand patterns\Page text
+		lineageTag: 35fbe8df-2637-5d28-9644-73268bc882d5
+
+	/// Title of the weekday and hour table.
+	measure 'Heatmap title' = "When stations are " & LOWER([Problem type])
+		displayFolder: Demand patterns\Page text
+		lineageTag: 694520c9-0675-57e8-8fca-2793d228fb64
+
+	/// Title of the station ranking.
+	measure 'Chronic title' = "Stations most often " & LOWER([Problem type])
+		displayFolder: Demand patterns\Page text
+		lineageTag: d480f673-234c-5b39-9c05-eb03f823836e
+
+	/// Subtitle of the station ranking.
+	measure 'Chronic subtitle' = "Average hours " & LOWER([Problem type]) & " per day, 05:00 to 23:59"
+		displayFolder: Demand patterns\Page text
+		lineageTag: 41f70492-298a-5ec5-b1ad-98c1d2938556
+
+	/// How much history is behind the page.
+	measure 'History label' =
+			VAR days = DISTINCTCOUNT(fact_station_hourly[date_key])
+			RETURN
+				IF(
+					days > 0,
+					"Based on " & days & IF(days = 1, " day", " days") & " of captures since "
+						& FORMAT(MIN(fact_station_hourly[date_key]), "mmm d, yyyy", "en-US"),
+					"No captures yet"
+				)
+		displayFolder: Demand patterns\Page text
+		lineageTag: c999926f-17aa-50cd-bc4c-1b1fcc7b36fa
+
 	column date_key
 		dataType: dateTime
 		isNullable: false

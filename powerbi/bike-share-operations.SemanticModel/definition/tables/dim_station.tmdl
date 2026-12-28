@@ -48,7 +48,8 @@ table dim_station
 		isNullable: false
 		sourceProviderType: decimal(9, 6)
 		lineageTag: b30de08e-2d2d-477e-b146-d895aeed6fe8
-		summarizeBy: sum
+		dataCategory: Latitude
+		summarizeBy: none
 		sourceColumn: latitude
 
 		annotation SummarizationSetBy = Automatic
@@ -60,7 +61,8 @@ table dim_station
 		isNullable: false
 		sourceProviderType: decimal(9, 6)
 		lineageTag: 6b0be94a-7747-4842-a23e-d35a2241f0b1
-		summarizeBy: sum
+		dataCategory: Longitude
+		summarizeBy: none
 		sourceColumn: longitude
 
 		annotation SummarizationSetBy = Automatic
