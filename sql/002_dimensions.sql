@@ -67,3 +67,9 @@ INSERT INTO gold.dim_hour (hour_key, hour_label, is_demand_hour)
 SELECT series.value, CONCAT(RIGHT(CONCAT('0', series.value), 2), ':00'), IIF(series.value >= 5, 1, 0)
 FROM GENERATE_SERIES(0, 23) AS series
 WHERE NOT EXISTS (SELECT 1 FROM gold.dim_hour AS existing WHERE existing.hour_key = series.value);
+
+-- Names loaded before the load removed outer spaces. The length is compared
+-- because SQL Server ignores spaces at the end when it compares text.
+UPDATE gold.dim_station
+SET station_name = TRIM(station_name)
+WHERE DATALENGTH(station_name) <> DATALENGTH(TRIM(station_name));
