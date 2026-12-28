@@ -81,7 +81,7 @@ table fact_station_hourly
 		annotation SummarizationSetBy = Automatic
 
 	partition fact_station_hourly = m
-		mode: directQuery
+		mode: import
 		source =
 				let
 				    Fonte = Sql.Database("sql-bike-share-dev-01.database.windows.net", "sqldb-bike-share"),

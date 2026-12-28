@@ -33,7 +33,7 @@ table dim_city
 		annotation SummarizationSetBy = Automatic
 
 	partition dim_city = m
-		mode: directQuery
+		mode: dual
 		source =
 				let
 				    Fonte = Sql.Database("sql-bike-share-dev-01.database.windows.net", "sqldb-bike-share"),

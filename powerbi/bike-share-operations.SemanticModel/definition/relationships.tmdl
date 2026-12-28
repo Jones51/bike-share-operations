@@ -18,7 +18,6 @@ relationship 1befdd67-1256-4adc-c11f-90da3611c7a5
 	annotation PBI_IsFromSource = FS
 
 relationship bb72850d-79e7-c84c-9019-3c837e47ea2a
-	crossFilteringBehavior: bothDirections
 	relyOnReferentialIntegrity
 	fromColumn: vw_station_now.station_key
 	toColumn: dim_station.station_key

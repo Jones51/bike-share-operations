@@ -79,7 +79,7 @@ table dim_date
 		annotation SummarizationSetBy = Automatic
 
 	partition dim_date = m
-		mode: directQuery
+		mode: dual
 		source =
 				let
 				    Fonte = Sql.Database("sql-bike-share-dev-01.database.windows.net", "sqldb-bike-share"),

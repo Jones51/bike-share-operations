@@ -9,3 +9,5 @@ __pycache__/
 .env
 # Agent worktrees
 .claude/worktrees/
+
+/avulso

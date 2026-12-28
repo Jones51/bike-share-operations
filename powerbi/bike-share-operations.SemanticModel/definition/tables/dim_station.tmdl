@@ -68,7 +68,7 @@ table dim_station
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	partition dim_station = m
-		mode: directQuery
+		mode: dual
 		source =
 				let
 				    Fonte = Sql.Database("sql-bike-share-dev-01.database.windows.net", "sqldb-bike-share"),
