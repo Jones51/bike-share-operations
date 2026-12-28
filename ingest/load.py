@@ -54,12 +54,18 @@ def _flag(value: str) -> int:
 
 
 def _text(value: str, longest: int) -> str:
-    # Power BI drops spaces at the end of a name in memory, but SQL returns them.
-    # The same station then has two names, and a DirectQuery visual loses it.
-    value = str.strip(value)  # A missing value raises TypeError, as in len().
     if not 0 < len(value) <= longest:
         raise ValueError(f"text of {len(value)} characters, expected 1 to {longest}")
     return value
+
+
+def _name(value: str, longest: int) -> str:
+    """A name without outer spaces.
+
+    Power BI drops spaces at the end of a name in memory, but SQL returns them.
+    The same station then has two names, and a DirectQuery visual loses it.
+    """
+    return _text(str.strip(value), longest)
 
 
 def _degrees(value: str, limit: int) -> Decimal:
@@ -92,7 +98,7 @@ def read_snapshot(path: Path, name: str) -> list[tuple]:
                     _moment(row["captured_at_utc"]),
                     _network(row["network_id"]),
                     _text(row["station_id"], 32),
-                    _text(row["station_name"], 200),
+                    _name(row["station_name"], 200),
                     _degrees(row["latitude"], 90),
                     _degrees(row["longitude"], 180),
                     _count(row["bikes"]),
