@@ -1,0 +1,155 @@
+table fact_station_hourly
+	lineageTag: 26a51898-1f82-4c6e-9ee5-f4504d868358
+
+	/// Average of the hourly share of stations that are empty, from 05:00 to 23:59.
+	measure 'Share of stations empty' =
+			CALCULATE(
+				AVERAGEX(
+					SUMMARIZE(fact_station_hourly, dim_date[date_key], dim_hour[hour_key]),
+					CALCULATE(DIVIDE(SUM(fact_station_hourly[empty_captures]), SUM(fact_station_hourly[captures])))
+				),
+				KEEPFILTERS(dim_hour[is_demand_hour] = TRUE())
+			)
+		formatString: 0.0%
+		displayFolder: Demand patterns
+		lineageTag: 6148d84d-3fb1-4938-bff2-a176d7bdfaaa
+
+	/// Average of the hourly share of stations that are full, from 05:00 to 23:59.
+	measure 'Share of stations full' =
+			CALCULATE(
+				AVERAGEX(
+					SUMMARIZE(fact_station_hourly, dim_date[date_key], dim_hour[hour_key]),
+					CALCULATE(DIVIDE(SUM(fact_station_hourly[full_captures]), SUM(fact_station_hourly[captures])))
+				),
+				KEEPFILTERS(dim_hour[is_demand_hour] = TRUE())
+			)
+		formatString: 0.0%
+		displayFolder: Demand patterns
+		lineageTag: db77510f-341a-4eec-9cd7-075ee3aeb454
+
+	/// Hours per day a station is empty, out of 19. Hours with no capture are left out.
+	measure 'Average hours empty per day' =
+			19 * CALCULATE(
+				AVERAGEX(
+					VALUES(dim_hour[hour_key]),
+					CALCULATE(
+						AVERAGEX(
+							SUMMARIZE(fact_station_hourly, dim_date[date_key]),
+							CALCULATE(DIVIDE(SUM(fact_station_hourly[empty_captures]), SUM(fact_station_hourly[captures])))
+						)
+					)
+				),
+				KEEPFILTERS(dim_hour[is_demand_hour] = TRUE())
+			)
+		formatString: 0.0
+		displayFolder: Demand patterns
+		lineageTag: c4715355-c5ba-4c68-b079-cecfe582cd31
+
+	/// Hours per day a station is full, out of 19. Hours with no capture are left out.
+	measure 'Average hours full per day' =
+			19 * CALCULATE(
+				AVERAGEX(
+					VALUES(dim_hour[hour_key]),
+					CALCULATE(
+						AVERAGEX(
+							SUMMARIZE(fact_station_hourly, dim_date[date_key]),
+							CALCULATE(DIVIDE(SUM(fact_station_hourly[full_captures]), SUM(fact_station_hourly[captures])))
+						)
+					)
+				),
+				KEEPFILTERS(dim_hour[is_demand_hour] = TRUE())
+			)
+		formatString: 0.0
+		displayFolder: Demand patterns
+		lineageTag: 682adb2c-72de-479a-9165-017035023b61
+
+	column date_key
+		dataType: dateTime
+		isNullable: false
+		formatString: Long Date
+		sourceProviderType: date
+		lineageTag: 4adbc750-4b49-4c4f-a4f6-21910d7a21b3
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column hour_key
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: 47814066-3e08-4ed9-914a-7d58a2d44524
+		summarizeBy: none
+		sourceColumn: hour_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column station_key
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 631e72e9-f0cc-4c35-a359-0647335a990e
+		summarizeBy: none
+		sourceColumn: station_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column city_key
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: 7131f2a8-2187-40f5-aa8a-021327054d97
+		summarizeBy: none
+		sourceColumn: city_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column captures
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: smallint
+		lineageTag: f7d5d965-aa8a-4c74-b050-145970a737bd
+		summarizeBy: sum
+		sourceColumn: captures
+
+		annotation SummarizationSetBy = Automatic
+
+	column empty_captures
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: smallint
+		lineageTag: cca3d6a4-4c94-4e78-8f1d-f5d868d1057d
+		summarizeBy: sum
+		sourceColumn: empty_captures
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_captures
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: smallint
+		lineageTag: 4c35136b-05e6-413c-baf5-fafcb4c58fe9
+		summarizeBy: sum
+		sourceColumn: full_captures
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_station_hourly = m
+		mode: import
+		source =
+				let
+				    Fonte = Sql.Database("sql-bike-share-dev-01.database.windows.net", "sqldb-bike-share"),
+				    gold_fact_station_hourly = Fonte{[Schema="gold",Item="fact_station_hourly"]}[Data]
+				in
+				    gold_fact_station_hourly
+
+	annotation PBI_ResultType = Table
+

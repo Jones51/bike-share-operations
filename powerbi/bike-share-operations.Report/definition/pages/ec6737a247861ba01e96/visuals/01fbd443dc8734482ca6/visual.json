@@ -1,0 +1,178 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "01fbd443dc8734482ca6",
+  "position": {
+    "x": 37.933130699088146,
+    "y": 37.933130699088146,
+    "z": 0,
+    "height": 501.88449848024317,
+    "width": 729.483282674772,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_city"
+                    }
+                  },
+                  "Property": "city_name"
+                }
+              },
+              "queryRef": "dim_city.city_name",
+              "nativeQueryRef": "city_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_station_hourly"
+                    }
+                  },
+                  "Property": "city_key"
+                }
+              },
+              "queryRef": "fact_station_hourly.city_key",
+              "nativeQueryRef": "city_key"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_station_hourly"
+                    }
+                  },
+                  "Property": "hour_key"
+                }
+              },
+              "queryRef": "fact_station_hourly.hour_key",
+              "nativeQueryRef": "hour_key"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_hour"
+                    }
+                  },
+                  "Property": "hour_label"
+                }
+              },
+              "queryRef": "dim_hour.hour_label",
+              "nativeQueryRef": "hour_label"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "fact_station_hourly"
+                        }
+                      },
+                      "Property": "empty_captures"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(fact_station_hourly.empty_captures)",
+              "nativeQueryRef": "Soma de empty_captures"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "57161ff4b6c541825037",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_station_hourly"
+              }
+            },
+            "Property": "city_key"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "af053e568204deaa6d55",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_station_hourly"
+              }
+            },
+            "Property": "hour_key"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "dad5a5cc112e57680d60",
+        "field": {
+          "Aggregation": {
+            "Expression": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_station_hourly"
+                  }
+                },
+                "Property": "empty_captures"
+              }
+            },
+            "Function": 0
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "89f9cde67050140ec9dd",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_city"
+              }
+            },
+            "Property": "city_name"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "c54aeba359203129ad17",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_hour"
+              }
+            },
+            "Property": "hour_label"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
+  }
+}

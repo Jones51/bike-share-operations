@@ -1,0 +1,80 @@
+table dim_station
+	lineageTag: 921e36f3-859b-42ea-a7b0-967958140bd7
+
+	column station_key
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: int
+		lineageTag: 40932699-f706-4059-9082-5bfb63f1be87
+		summarizeBy: none
+		sourceColumn: station_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column station_id
+		dataType: string
+		isNullable: false
+		sourceProviderType: varchar(32)
+		lineageTag: 1f7f908d-6ba8-4b22-8db2-bd10b793ae75
+		summarizeBy: none
+		sourceColumn: station_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column city_key
+		dataType: int64
+		isNullable: false
+		formatString: 0
+		sourceProviderType: tinyint
+		lineageTag: 1f006393-2779-47cc-bda9-2032a73ca631
+		summarizeBy: sum
+		sourceColumn: city_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column station_name
+		dataType: string
+		isNullable: false
+		sourceProviderType: nvarchar(200)
+		lineageTag: 8048aeff-5ecd-4f19-9b08-021b70b6e854
+		summarizeBy: none
+		sourceColumn: station_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		isNullable: false
+		sourceProviderType: decimal(9, 6)
+		lineageTag: b30de08e-2d2d-477e-b146-d895aeed6fe8
+		summarizeBy: sum
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		isNullable: false
+		sourceProviderType: decimal(9, 6)
+		lineageTag: 6b0be94a-7747-4842-a23e-d35a2241f0b1
+		summarizeBy: sum
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_station = m
+		mode: dual
+		source =
+				let
+				    Fonte = Sql.Database("sql-bike-share-dev-01.database.windows.net", "sqldb-bike-share"),
+				    gold_dim_station = Fonte{[Schema="gold",Item="dim_station"]}[Data]
+				in
+				    gold_dim_station
+
+	annotation PBI_ResultType = Table
+
