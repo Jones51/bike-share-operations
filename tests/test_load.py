@@ -31,6 +31,10 @@ class Files(unittest.TestCase):
         expected += (Decimal("-23.500000"), Decimal("-46.612346"), 0, 5, 1, None, None)
         self.assertEqual(load.read_snapshot(path, "f"), [expected])
 
+    def test_removes_outer_spaces_from_names(self):
+        path = self.write("date=2026-12-28/x.csv.gz", HEADER, ROW.replace("1 - Praça", " 1 - Praça "))
+        self.assertEqual(load.read_snapshot(path, "x")[0][4], "1 - Praça")
+
     def test_refuses_files_outside_the_contract(self):
         cases = {
             "other columns": ("a,b", "1,2"),
@@ -40,6 +44,7 @@ class Files(unittest.TestCase):
             "count too large": (HEADER, ROW.replace(",0,5,", ",0,32768,")),
             "flag other than 0 or 1": (HEADER, ROW.replace(",5,1,", ",5,2,")),
             "unknown network": (HEADER, ROW.replace("bikesampa", "other")),
+            "name with only spaces": (HEADER, ROW.replace("1 - Praça", "  ")),
             "long station id": (HEADER, ROW.replace(",abc,", f",{'a' * 33},")),
             "position off the map": (HEADER, ROW.replace("-23.5", "-2350")),
             "position not a number": (HEADER, ROW.replace("-23.5", "NaN")),
