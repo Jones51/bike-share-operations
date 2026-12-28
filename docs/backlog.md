@@ -19,6 +19,6 @@ Joao builds everything that involves DirectQuery, the composite model and Power 
 | 13 | 3. Automation | Flow 3: critical station alert after each update | Joao | 11 | The alert lists the right stations | Left out |
 | 14 | 3. Automation | Flow 4: *Open work order* button | Joao | 10 | The issue lists the filtered stations | Left out |
 | 15 | 4. Portfolio | Review of model, measures and flows | Claude | 11, 12 | Findings solved | Done |
-| 16 | 4. Portfolio | Final README and a short video | Claude and Joao | 15 | Published before the Power BI trial ends, around 2027-02-14 | In progress |
+| 16 | 4. Portfolio | Final README and a short video | Claude and Joao | 15 | Published before the Power BI trial ends, around 2027-02-14 | Done, without the video |
 
 Tasks 13 and 14 were left out on 2026-12-28, because they would repeat what flows 1 and 2 already show. See [Power Automate flows](power-automate.md).

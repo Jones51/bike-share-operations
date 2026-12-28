@@ -10,6 +10,8 @@ Three flows run the updates. They use only standard connectors, so the free lice
 
 ![Weekly update flow after a successful run](images/flow-weekly-update.png)
 
+![Hourly capture flow](images/flow-hourly-capture.png)
+
 GitHub does not tell the flow when the load ends, so the flow waits a fixed time. A load takes about half a minute, or about one minute with a new capture.
 
 ## Refresh now

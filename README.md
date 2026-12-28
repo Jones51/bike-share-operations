@@ -7,6 +7,16 @@ A Power BI case about a bike-share network in São Paulo and Rio de Janeiro. It 
 
 The first question needs current data and the second needs history. The semantic model therefore combines **DirectQuery** and **Import** in one composite model, and **Power Automate** runs the updates, including one from a button inside the report.
 
+## The report
+
+**Live operations** shows the state of the last capture and where to send a truck first.
+
+![Live operations page, São Paulo, capture of 28 December 2026](docs/images/live-operations.png)
+
+**Demand patterns** shows the hours and stations that repeat the problem. The pictures use the first four days of captures, so the pattern is still an early one.
+
+![Demand patterns page, São Paulo, four days of captures](docs/images/demand-patterns.png)
+
 ## Architecture
 
 ```mermaid
@@ -46,6 +56,25 @@ Joao built the composite model and the flows. Claude, an AI assistant, prepared 
 
 The report is updated **once a week and on demand**. This is a test case built to run at minimum cost, and that schedule is a setting rather than a limit of the design. A client project would choose the frequency its decisions need. See [refresh frequency](docs/refresh-frequency.md) for the options and what each one costs.
 
+## Publishing: this case and a real project
+
+This is a study case about DirectQuery and Power Automate inside Power BI, so the report is published from Power BI Desktop to a **single workspace**. A real project would separate the people who build from the people who read:
+
+```mermaid
+flowchart LR
+    desktop[Power BI Desktop] --> dev[Development workspace]
+    dev --> pipeline[Deployment pipeline]
+    pipeline --> prod[Production workspace]
+    prod --> app[Power BI app]
+    app --> readers[Readers]
+```
+
+- Every change is tested in development and promoted by the pipeline. Nothing is published straight to production.
+- Readers get the app, not the workspace.
+- Production has its own flows, because each flow refreshes one specific model, and its own database, because DirectQuery reads it live.
+
+Deployment pipelines need a Fabric capacity or Premium Per User licenses.
+
 ## Repository layout
 
 | Folder | Content |
@@ -74,4 +103,4 @@ The *Load database* workflow applies the scripts in `sql/` and loads the files t
 
 ## Data source
 
-Station data comes from the [CityBikes API](https://citybik.es), a free project that aggregates bike-share networks around the world.
+Station data comes from the [CityBikes API](https://citybik.es), a free project that aggregates bike-share networks around the world. The maps show every station the API lists for the two networks. The networks themselves cover only part of each city.
