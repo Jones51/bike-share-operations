@@ -3,17 +3,17 @@
   "name": "station_map",
   "position": {
     "x": 24,
-    "y": 206,
+    "y": 228,
     "z": 12000,
-    "height": 478,
+    "height": 456,
     "width": 616,
     "tabOrder": 12000
   },
   "visual": {
-    "visualType": "scatterChart",
+    "visualType": "azureMap",
     "query": {
       "queryState": {
-        "Category": {
+        "Y": {
           "projections": [
             {
               "field": {
@@ -23,13 +23,12 @@
                       "Entity": "dim_station"
                     }
                   },
-                  "Property": "station_name"
+                  "Property": "latitude"
                 }
               },
-              "queryRef": "dim_station.station_name",
-              "nativeQueryRef": "station_name",
-              "active": true,
-              "displayName": "Station"
+              "queryRef": "dim_station.latitude",
+              "nativeQueryRef": "latitude",
+              "displayName": "Latitude"
             }
           ]
         },
@@ -37,37 +36,18 @@
           "projections": [
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "vw_station_now"
+                      "Entity": "dim_station"
                     }
                   },
-                  "Property": "Map longitude"
+                  "Property": "longitude"
                 }
               },
-              "queryRef": "vw_station_now.Map longitude",
-              "nativeQueryRef": "Map longitude",
+              "queryRef": "dim_station.longitude",
+              "nativeQueryRef": "longitude",
               "displayName": "Longitude"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "vw_station_now"
-                    }
-                  },
-                  "Property": "Map latitude"
-                }
-              },
-              "queryRef": "vw_station_now.Map latitude",
-              "nativeQueryRef": "Map latitude",
-              "displayName": "Latitude"
             }
           ]
         },
@@ -92,6 +72,21 @@
         },
         "Tooltips": {
           "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_station_now"
+                    }
+                  },
+                  "Property": "Station on map"
+                }
+              },
+              "queryRef": "vw_station_now.Station on map",
+              "nativeQueryRef": "Station on map",
+              "displayName": "Station"
+            },
             {
               "field": {
                 "Measure": {
@@ -128,6 +123,21 @@
                       "Entity": "vw_station_now"
                     }
                   },
+                  "Property": "Station state"
+                }
+              },
+              "queryRef": "vw_station_now.Station state",
+              "nativeQueryRef": "Station state",
+              "displayName": "State"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "vw_station_now"
+                    }
+                  },
                   "Property": "Suggested move"
                 }
               },
@@ -139,105 +149,181 @@
       }
     },
     "objects": {
-      "categoryAxis": [
+      "mapControls": [
         {
           "properties": {
-            "show": {
+            "defaultStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "'grayscale_light'"
+                }
+              }
+            },
+            "autoZoom": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showNavigationControls": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "showStylePicker": {
               "expr": {
                 "Literal": {
                   "Value": "false"
                 }
               }
             },
-            "showAxisTitle": {
+            "showSelectionControl": {
               "expr": {
                 "Literal": {
                   "Value": "false"
                 }
               }
             },
-            "gridlineShow": {
+            "showLabels": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "worldWrap": {
               "expr": {
                 "Literal": {
                   "Value": "false"
-                }
-              }
-            },
-            "start": {
-              "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "vw_station_now"
-                    }
-                  },
-                  "Property": "Map west"
-                }
-              }
-            },
-            "end": {
-              "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "vw_station_now"
-                    }
-                  },
-                  "Property": "Map east"
                 }
               }
             }
           }
         }
       ],
-      "valueAxis": [
+      "bubbleLayer": [
         {
           "properties": {
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
                 }
               }
             },
-            "showAxisTitle": {
+            "markerType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'icon'"
+                }
+              }
+            },
+            "sizeByValue": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "markerRangeType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'magnitude'"
+                }
+              }
+            },
+            "minBubbleRadius": {
+              "expr": {
+                "Literal": {
+                  "Value": "4L"
+                }
+              }
+            },
+            "maxRadius": {
+              "expr": {
+                "Literal": {
+                  "Value": "9L"
+                }
+              }
+            },
+            "clusteringEnabled": {
               "expr": {
                 "Literal": {
                   "Value": "false"
                 }
               }
             },
-            "gridlineShow": {
+            "borderShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "autoStrokeColor": {
               "expr": {
                 "Literal": {
                   "Value": "false"
                 }
               }
             },
-            "start": {
-              "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "vw_station_now"
+            "strokeColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
                     }
-                  },
-                  "Property": "Map south"
+                  }
                 }
               }
             },
-            "end": {
+            "bubbleStrokeWidth": {
               "expr": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "vw_station_now"
-                    }
-                  },
-                  "Property": "Map north"
+                "Literal": {
+                  "Value": "1L"
+                }
+              }
+            },
+            "mapTransparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "5D"
                 }
               }
             }
+          }
+        },
+        {
+          "properties": {
+            "fillColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "vw_station_now"
+                        }
+                      },
+                      "Property": "State color"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ]
           }
         }
       ],
@@ -264,57 +350,6 @@
                 }
               }
             }
-          }
-        }
-      ],
-      "bubbles": [
-        {
-          "properties": {
-            "bubbleSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "-20L"
-                }
-              }
-            },
-            "markerRangeType": {
-              "expr": {
-                "Literal": {
-                  "Value": "'magnitude'"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "dataPoint": [
-        {
-          "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "vw_station_now"
-                        }
-                      },
-                      "Property": "State color"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
-                }
-              }
-            ]
           }
         }
       ]
@@ -387,7 +422,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Every station at its real position. Select a dot to filter the list.'"
+                  "Value": "'Select a station to filter the list. Scroll to zoom.'"
                 }
               }
             }
@@ -444,7 +479,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Map of the stations, colored by empty, full or normal'"
+                  "Value": "'Street map of the stations, colored by empty, full or normal'"
                 }
               }
             }

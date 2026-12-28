@@ -3,7 +3,7 @@
   "name": "map_legend",
   "position": {
     "x": 362,
-    "y": 216,
+    "y": 238,
     "z": 13000,
     "height": 20,
     "width": 266,
@@ -57,7 +57,7 @@
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "10pt",
-                      "color": "#B4C4C1",
+                      "color": "#8FA5A1",
                       "fontWeight": "bold"
                     }
                   },

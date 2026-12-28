@@ -3,9 +3,9 @@
   "name": "heatmap",
   "position": {
     "x": 24,
-    "y": 100,
+    "y": 112,
     "z": 9000,
-    "height": 300,
+    "height": 296,
     "width": 776,
     "tabOrder": 9000
   },
@@ -43,11 +43,11 @@
                       "Entity": "dim_hour"
                     }
                   },
-                  "Property": "hour_label"
+                  "Property": "hour_key"
                 }
               },
-              "queryRef": "dim_hour.hour_label",
-              "nativeQueryRef": "hour_label",
+              "queryRef": "dim_hour.hour_key",
+              "nativeQueryRef": "hour_key",
               "active": true,
               "displayName": "Hour"
             }
@@ -80,7 +80,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "9D"
                 }
               }
             }
@@ -139,7 +139,14 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "9D"
+                }
+              }
+            },
+            "wordWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             },
