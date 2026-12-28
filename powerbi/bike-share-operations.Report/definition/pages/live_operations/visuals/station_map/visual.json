@@ -238,7 +238,7 @@
             "minBubbleRadius": {
               "expr": {
                 "Literal": {
-                  "Value": "4L"
+                  "Value": "3L"
                 }
               }
             },
