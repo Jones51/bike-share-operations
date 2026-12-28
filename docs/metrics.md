@@ -13,7 +13,7 @@ Every metric on this page uses only the last capture of each city, unless it say
 | **Empty stations** | Number of stations that are empty | Counting captures instead of stations |
 | **Full stations** | Number of stations that are full | |
 | **Need action** | Number of stations that are empty or full. Also shown as a share of all stations in the city | Using *critical* instead, which also needs the capture before |
-| **Critical stations** | Number of stations that are empty in both of the last two captures, or full in both. Used by the alert | Using only the last capture, or counting a station that went from empty to full |
+| **Critical stations** | Number of stations that are empty in both of the last two captures, or full in both. In the model, but not on a page | Using only the last capture, or counting a station that went from empty to full |
 | **Available bikes** | Total `bikes` | Adding up more than one capture |
 | **Dock occupancy** | Total `bikes` ÷ (total `bikes` + total `free_docks`) | Averaging the percentage of each station |
 | **Next option** | For an empty station, the distance to the nearest station with a bike. For a full one, to the nearest station with a free dock. Straight line, same city, shown in meters | Measuring to a station that has the same problem |
