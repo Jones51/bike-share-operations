@@ -54,6 +54,9 @@ def _flag(value: str) -> int:
 
 
 def _text(value: str, longest: int) -> str:
+    # Power BI drops spaces at the end of a name in memory, but SQL returns them.
+    # The same station then has two names, and a DirectQuery visual loses it.
+    value = str.strip(value)  # A missing value raises TypeError, as in len().
     if not 0 < len(value) <= longest:
         raise ValueError(f"text of {len(value)} characters, expected 1 to {longest}")
     return value
