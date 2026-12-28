@@ -64,6 +64,7 @@ table dim_date
 		lineageTag: 780cfaae-651c-4c10-971f-d9548f376926
 		summarizeBy: none
 		sourceColumn: weekday_name
+		sortByColumn: weekday_number
 
 		annotation SummarizationSetBy = Automatic
 

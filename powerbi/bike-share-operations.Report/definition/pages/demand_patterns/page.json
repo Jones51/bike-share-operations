@@ -1,8 +1,8 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
-  "name": "ec6737a247861ba01e96",
-  "displayName": "Página 1",
+  "name": "demand_patterns",
+  "displayName": "Demand patterns",
   "displayOption": "FitToPage",
-  "height": 1080,
-  "width": 1920
+  "height": 720,
+  "width": 1280
 }

@@ -1,0 +1,16 @@
+/// The Empty or Full choice of the Demand patterns page. No relationship.
+table problem_type
+	lineageTag: 4da870bd-ddb4-5b1e-b1d7-f68d409efca8
+
+	column problem_type
+		lineageTag: 7dacab34-e718-5908-af93-5eddd6a496d5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [problem_type]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition problem_type = calculated
+		mode: import
+		source = DATATABLE("problem_type", STRING, {{"Empty"}, {"Full"}})
+
