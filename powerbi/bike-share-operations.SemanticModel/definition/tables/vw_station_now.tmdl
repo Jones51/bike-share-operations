@@ -1,6 +1,66 @@
 table vw_station_now
 	lineageTag: 108a1469-2a7c-4193-9506-fc63dce477bf
 
+	/// Stations in the last capture.
+	measure Stations = COUNTROWS(vw_station_now)
+		formatString: #,0
+		displayFolder: Live operations
+		lineageTag: 43bc0a44-ebbe-44d2-9a11-8f3051eea523
+
+	/// Bikes ready to rent in the last capture.
+	measure 'Available bikes' = SUM(vw_station_now[bikes])
+		formatString: #,0
+		displayFolder: Live operations
+		lineageTag: b339de8a-c54b-4451-9436-4665ab293fa0
+
+	/// Bikes plus free docks in the last capture.
+	measure 'Docks in service' = SUM(vw_station_now[bikes]) + SUM(vw_station_now[free_docks])
+		formatString: #,0
+		displayFolder: Live operations
+		lineageTag: 03338cd3-4bc6-48a8-b1d3-091c113032ce
+
+	/// Total bikes divided by docks in service, never the average of each station.
+	measure 'Dock occupancy' = DIVIDE(SUM(vw_station_now[bikes]), SUM(vw_station_now[bikes]) + SUM(vw_station_now[free_docks]))
+		formatString: 0%
+		displayFolder: Live operations
+		lineageTag: 5debbce7-8971-41b1-ab9b-03caae69a0c5
+
+	/// Stations with no bike to rent.
+	measure 'Empty stations' = SUM(vw_station_now[is_empty])
+		formatString: #,0
+		displayFolder: Live operations
+		lineageTag: e0ff37a0-78e2-45c0-a25f-8b3acd1eab07
+
+	/// Stations with no free dock.
+	measure 'Full stations' = SUM(vw_station_now[is_full])
+		formatString: #,0
+		displayFolder: Live operations
+		lineageTag: a52fe0e3-e0ee-4f48-9905-68e0f3e02bda
+
+	/// Stations that are empty or full.
+	measure 'Need action' = SUM(vw_station_now[needs_action])
+		formatString: #,0
+		displayFolder: Live operations
+		lineageTag: 1ecc554c-9684-494f-b068-b116a8f79c38
+
+	/// Share of all stations that are empty or full.
+	measure 'Need action %' = DIVIDE(SUM(vw_station_now[needs_action]), COUNTROWS(vw_station_now))
+		formatString: 0%
+		displayFolder: Live operations
+		lineageTag: 318e461a-c29e-4be6-ad89-b0cb7e3b3933
+
+	/// Stations empty in both of the last two captures, or full in both.
+	measure 'Critical stations' = SUM(vw_station_now[is_critical])
+		formatString: #,0
+		displayFolder: Live operations
+		lineageTag: 578ee3d7-4065-4e34-bee6-70173955dae7
+
+	/// Time of the last capture, in Brazil time.
+	measure 'Last capture' = MAX(vw_station_now[captured_at_brt])
+		formatString: yyyy-mm-dd hh:nn
+		displayFolder: Live operations
+		lineageTag: d801f9a2-f7ab-4aab-8d45-d27611ddb16c
+
 	column station_key
 		dataType: int64
 		isNullable: false

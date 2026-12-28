@@ -11,7 +11,7 @@ annotation __PBI_TimeIntelligenceEnabled = 1
 
 annotation PBI_QueryOrder = ["vw_station_now","fact_station_status","fact_station_hourly","dim_station","dim_city","dim_date","dim_hour"]
 
-annotation PBI_ProTooling = ["DevMode"]
+annotation PBI_ProTooling = ["DevMode","TMDLView_Desktop"]
 
 annotation PBI_RemovedChildren = [{"remoteItemId":{"foreignKeyRelationship":{"fromTableLocalLineageTag":"921e36f3-859b-42ea-a7b0-967958140bd7","fromColumnLocalLineageTag":"1f006393-2779-47cc-bda9-2032a73ca631","toTableLocalLineageTag":"bde4c8f4-effd-4c88-a4ab-7ecf22ac1ffe","toColumnLocalLineageTag":"f4fbc906-064c-4dc8-9395-1609fbcb42af"}},"objectType":"Relationship"}]
 

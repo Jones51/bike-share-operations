@@ -1,6 +1,68 @@
 table fact_station_hourly
 	lineageTag: 26a51898-1f82-4c6e-9ee5-f4504d868358
 
+	/// Average of the hourly share of stations that are empty, from 05:00 to 23:59.
+	measure 'Share of stations empty' =
+			CALCULATE(
+				AVERAGEX(
+					SUMMARIZE(fact_station_hourly, dim_date[date_key], dim_hour[hour_key]),
+					CALCULATE(DIVIDE(SUM(fact_station_hourly[empty_captures]), SUM(fact_station_hourly[captures])))
+				),
+				KEEPFILTERS(dim_hour[is_demand_hour] = TRUE())
+			)
+		formatString: 0.0%
+		displayFolder: Demand patterns
+		lineageTag: 6148d84d-3fb1-4938-bff2-a176d7bdfaaa
+
+	/// Average of the hourly share of stations that are full, from 05:00 to 23:59.
+	measure 'Share of stations full' =
+			CALCULATE(
+				AVERAGEX(
+					SUMMARIZE(fact_station_hourly, dim_date[date_key], dim_hour[hour_key]),
+					CALCULATE(DIVIDE(SUM(fact_station_hourly[full_captures]), SUM(fact_station_hourly[captures])))
+				),
+				KEEPFILTERS(dim_hour[is_demand_hour] = TRUE())
+			)
+		formatString: 0.0%
+		displayFolder: Demand patterns
+		lineageTag: db77510f-341a-4eec-9cd7-075ee3aeb454
+
+	/// Hours per day a station is empty, out of 19. Hours with no capture are left out.
+	measure 'Average hours empty per day' =
+			19 * CALCULATE(
+				AVERAGEX(
+					VALUES(dim_hour[hour_key]),
+					CALCULATE(
+						AVERAGEX(
+							SUMMARIZE(fact_station_hourly, dim_date[date_key]),
+							CALCULATE(DIVIDE(SUM(fact_station_hourly[empty_captures]), SUM(fact_station_hourly[captures])))
+						)
+					)
+				),
+				KEEPFILTERS(dim_hour[is_demand_hour] = TRUE())
+			)
+		formatString: 0.0
+		displayFolder: Demand patterns
+		lineageTag: c4715355-c5ba-4c68-b079-cecfe582cd31
+
+	/// Hours per day a station is full, out of 19. Hours with no capture are left out.
+	measure 'Average hours full per day' =
+			19 * CALCULATE(
+				AVERAGEX(
+					VALUES(dim_hour[hour_key]),
+					CALCULATE(
+						AVERAGEX(
+							SUMMARIZE(fact_station_hourly, dim_date[date_key]),
+							CALCULATE(DIVIDE(SUM(fact_station_hourly[full_captures]), SUM(fact_station_hourly[captures])))
+						)
+					)
+				),
+				KEEPFILTERS(dim_hour[is_demand_hour] = TRUE())
+			)
+		formatString: 0.0
+		displayFolder: Demand patterns
+		lineageTag: 682adb2c-72de-479a-9165-017035023b61
+
 	column date_key
 		dataType: dateTime
 		isNullable: false
